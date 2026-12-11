@@ -83,10 +83,12 @@
     renderStep(false);
   }
 
-  // Registration is progressive enhancement; the preview remains usable if it fails.
+  // The index loads this script; ask the registration to check for a fresh worker.
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js")
+        .then((registration) => registration.update())
+        .catch(() => {});
     }, { once: true });
   }
 })();
