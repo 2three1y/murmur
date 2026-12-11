@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#17252a">
+  <meta name="theme-color" content="#07050f">
   <meta name="description" content="murmur — private messaging, in development.">
   <title>murmur — Messages</title>
   <link rel="manifest" href="manifest.json">
@@ -13,19 +13,34 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-    <a class="brand" href="./" aria-label="murmur home">murmur</a>
-    <p class="status" id="app-status" role="status">Early development</p>
+  <header class="hdr">
+    <div class="hdr-row">
+      <button type="button" class="bi" aria-label="Back" onclick="history.length > 1 ? history.back() : location.assign('./')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="21" height="21"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+      <a class="brand" href="./" aria-label="murmur home">murmur</a>
+      <h1 id="messages-title" class="hdr-title htit" tabindex="-1">Messages</h1>
+      <p class="status" id="app-status" role="status">Early development</p>
+    </div>
   </header>
   <main id="main" tabindex="-1">
     <section class="messages" aria-labelledby="messages-title">
       <p class="eyebrow">Your space for conversation</p>
-      <h1 id="messages-title">Messages</h1>
       <div class="empty-state">
         <span class="message-mark" aria-hidden="true">m</span>
         <h2>A quieter kind of conversation.</h2>
         <p>murmur is in development. Your messages will have a home here when the app is ready.</p>
       </div>
+      <form id="message-form">
+        <div class="lc-grp">
+          <label for="recipient" class="lc-fs-l" style="display: block;">To</label>
+          <input id="recipient" name="recipient" type="text" class="inp" autocomplete="off">
+        </div>
+        <div class="lc-grp">
+          <label for="message-draft" class="lc-fs-l" style="display: block;">Message</label>
+          <textarea id="message-draft" name="message" class="inp" rows="4"></textarea>
+        </div>
+        <button type="button" class="btn bp lc-big" disabled>Send message</button>
+        <button type="reset" class="btn bgb lc-big">Clear draft</button>
+      </form>
       <aside class="security-note" aria-labelledby="security-title">
         <h2 id="security-title">Private by design</h2>
         <p>End-to-end encryption is planned, but is <strong>not implemented yet</strong>. Group messages are planned to use MLS. One-to-one messages are planned to use X25519 with XChaCha20-Poly1305.</p>
