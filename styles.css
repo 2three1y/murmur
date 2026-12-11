@@ -29,6 +29,43 @@ a { color: inherit; }
 .brand { color: var(--tx); font-size: 14px; font-weight: 700; letter-spacing: .08em; text-decoration: none; }
 .status { margin: 0 0 0 auto; color: var(--tx2); font-size: 12px; }
 main { width: min(100% - 28px, 48rem); margin: 28px auto 56px; }
+
+/* Murmur onboarding: spacious choices, clear progress, and touch-friendly controls. */
+[hidden] { display: none !important; }
+.lc-section { padding: clamp(18px, 5vw, 28px); border: 1px solid var(--bd); border-radius: 16px; background: var(--sf); }
+.lc-progress-wrap { display: grid; gap: 7px; margin: 18px 0 22px; }
+.lc-progress-text { margin: 0; color: var(--tx2); font-size: 13px; font-weight: 600; }
+.lc-progress { height: 8px; overflow: hidden; border-radius: 999px; background: var(--sf3); }
+.lc-progress > span { display: block; width: 25%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--ac), var(--ac3)); transition: width .18s ease; }
+#onboarding-progress[aria-valuenow="2"] > span { width: 50%; }
+#onboarding-progress[aria-valuenow="3"] > span { width: 75%; }
+#onboarding-progress[aria-valuenow="4"] > span { width: 100%; }
+.lc-step { padding: 20px 0 8px; border-top: 1px solid var(--bd); }
+.lc-step h2 { margin: 0 0 10px; font-size: clamp(1.4rem, 5vw, 1.9rem); }
+.lc-step-copy { max-width: 65ch; margin: 0 0 18px; color: var(--tx2); }
+.lc-choice-group { display: grid; gap: 10px; min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
+.lc-fs-l { margin: 0 0 5px; color: var(--tx); font-size: 1rem; font-weight: 700; }
+.lc-option { display: flex; min-height: 56px; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid var(--bd2); border-radius: 12px; background: var(--sf2); color: var(--tx); cursor: pointer; }
+.lc-option:focus-within { border-color: var(--ac3); }
+.lc-option:has(.lc-radio:checked) { border-color: var(--ac2); background: var(--sf3); }
+.lc-option span { min-width: 0; }
+.lc-radio { width: 1.25rem; height: 1.25rem; flex: 0 0 auto; margin: 0; accent-color: var(--ac2); }
+.lc-actions { display: flex; gap: 12px; margin-top: 20px; }
+.lc-actions .btn { min-height: 52px; flex: 1; }
+.lc-big { min-height: 52px; }
+.lc-feedback:empty { display: none; }
+.lc-feedback:not(:empty) { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--ac2); color: var(--tx); }
+.lc-payoff { margin: 12px 0; color: var(--ac4); font-size: 1.15rem; font-weight: 650; }
+.lc-finish .security-note { margin: 16px 0; padding: 14px 16px; }
+#step-restart { width: 100%; }
+@media (max-width: 30rem) {
+  .lc-option { min-height: 60px; }
+  .lc-actions { gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-progress > span { transition: none; }
+}
+
 .messages > .eyebrow { margin: 0 0 12px; color: var(--tx2); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
 .empty-state, .security-note { padding: clamp(18px, 5vw, 28px); border: 1px solid var(--bd); border-radius: 16px; background: var(--sf); }
 .message-mark { display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--bd2); border-radius: 50%; background: var(--sf2); color: var(--ac3); font-size: 22px; font-weight: 700; }
