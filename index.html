@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07050f">
-  <meta name="description" content="murmur — private messaging, in development.">
-  <title>murmur — Messages</title>
+  <meta name="description" content="A short, honest introduction to murmur.">
+  <title>murmur — Introduction</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="murmur.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -15,39 +15,63 @@
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="hdr">
     <div class="hdr-row">
-      <button type="button" class="bi" aria-label="Back" onclick="history.length > 1 ? history.back() : location.assign('./')"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="21" height="21"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
       <a class="brand" href="./" aria-label="murmur home">murmur</a>
-      <h1 id="messages-title" class="hdr-title htit" tabindex="-1">Messages</h1>
-      <p class="status" id="app-status" role="status">Early development</p>
+      <h1 class="hdr-title htit">A gentle introduction</h1>
+      <p class="status" id="app-status">Early development</p>
     </div>
   </header>
   <main id="main" tabindex="-1">
-    <section class="messages" aria-labelledby="messages-title">
-      <p class="eyebrow">Your space for conversation</p>
-      <div class="empty-state">
-        <span class="message-mark" aria-hidden="true">m</span>
-        <h2>A quieter kind of conversation.</h2>
-        <p>murmur is in development. Your messages will have a home here when the app is ready.</p>
+    <section class="messages lc-section" id="onboarding" aria-label="murmur introduction">
+      <p class="eyebrow">I’m getting oriented</p>
+      <div class="lc-progress-wrap">
+        <p class="lc-progress-text" id="step-announcement" role="status" aria-live="polite" aria-atomic="true">Step 1 of 4</p>
+        <div class="lc-progress" id="onboarding-progress" role="progressbar" aria-label="Introduction progress" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><span aria-hidden="true"></span></div>
       </div>
-      <form id="message-form">
-        <div class="lc-grp">
-          <label for="recipient" class="lc-fs-l" style="display: block;">To</label>
-          <input id="recipient" name="recipient" type="text" class="inp" autocomplete="off">
-        </div>
-        <div class="lc-grp">
-          <label for="message-draft" class="lc-fs-l" style="display: block;">Message</label>
-          <textarea id="message-draft" name="message" class="inp" rows="4"></textarea>
-        </div>
-        <button type="button" class="btn bp lc-big" disabled>Send message</button>
-        <button type="reset" class="btn bgb lc-big">Clear draft</button>
-      </form>
-      <aside class="security-note" aria-labelledby="security-title">
-        <h2 id="security-title">Private by design</h2>
-        <p>End-to-end encryption is planned, but is <strong>not implemented yet</strong>. Group messages are planned to use MLS. One-to-one messages are planned to use X25519 with XChaCha20-Poly1305.</p>
-        <p class="honesty">This preview does not send messages or provide encryption.</p>
-      </aside>
+      <section class="lc-step" data-onboarding-step aria-labelledby="step-1-title">
+        <h2 id="step-1-title" tabindex="-1">I’m glad I found murmur.</h2>
+        <p class="lc-step-copy">I’ll take this one small step at a time.</p>
+        <fieldset class="lc-choice-group">
+          <legend class="lc-fs-l">What brings me here?</legend>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="interest" value="calm" data-summary="I’m looking for a calmer place to talk."><span>I’m looking for a calmer place to talk.</span></label>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="interest" value="privacy" data-summary="I’m curious about privacy."><span>I’m curious about privacy.</span></label>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="interest" value="explore" data-summary="I’m here to explore."><span>I’m here to explore.</span></label>
+        </fieldset>
+      </section>
+      <section class="lc-step" data-onboarding-step aria-labelledby="step-2-title" hidden>
+        <h2 id="step-2-title" tabindex="-1">I can start where I’m curious.</h2>
+        <p class="lc-step-copy">I’ll choose the part I’d like to understand first.</p>
+        <fieldset class="lc-choice-group">
+          <legend class="lc-fs-l">What do I want to explore first?</legend>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="topic" value="privacy" data-summary="I want to explore the privacy plans."><span>Privacy plans</span></label>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="topic" value="identity" data-summary="I want to explore identity and keys."><span>Identity and keys</span></label>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="topic" value="conversation" data-summary="I want to explore the conversation experience."><span>The conversation experience</span></label>
+        </fieldset>
+      </section>
+      <section class="lc-step" data-onboarding-step aria-labelledby="step-3-title" hidden>
+        <h2 id="step-3-title" tabindex="-1">My key is planned to be my identity.</h2>
+        <p class="lc-step-copy">In murmur, a key is intended to identify the account I use. I won’t create one here: key setup and encryption are planned, not working yet.</p>
+        <fieldset class="lc-choice-group">
+          <legend class="lc-fs-l">How does that idea feel?</legend>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="identity" value="understand" data-summary="I understand that identity is a plan, not a live feature."><span>I understand that this is a plan, not a live feature.</span></label>
+          <label class="lc-option"><input class="lc-radio" type="radio" name="identity" value="revisit" data-summary="I want to revisit the identity idea later."><span>I want to revisit the identity idea later.</span></label>
+        </fieldset>
+      </section>
+      <section class="lc-step lc-finish" data-onboarding-step aria-labelledby="step-4-title" hidden>
+        <h2 id="step-4-title" tabindex="-1">I’ve finished the introduction.</h2>
+        <p class="lc-payoff">I’ve unlocked a clearer picture of murmur—not messaging features.</p>
+        <p id="onboarding-summary" class="lc-step-copy"></p>
+        <aside class="security-note" aria-label="Current development status">
+          <p class="honesty">I can’t send messages yet. Encryption and key setup are planned, not implemented.</p>
+        </aside>
+        <button type="button" class="btn bgb lc-big" id="step-restart">Review the introduction</button>
+      </section>
+      <p id="step-feedback" class="lc-feedback" role="alert" aria-live="assertive"></p>
+      <div class="lc-actions">
+        <button type="button" class="btn bgb lc-big" id="step-back" hidden>Back</button>
+        <button type="button" class="btn bp lc-big" id="step-next" aria-controls="onboarding">Continue</button>
+      </div>
     </section>
   </main>
-  <footer><p>murmur <span aria-hidden="true">·</span> A work in progress</p></footer>
+  <footer><p>murmur <span aria-hidden="true">·</span> Preview in development</p></footer>
 </body>
 </html>
