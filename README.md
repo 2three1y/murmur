@@ -2,32 +2,27 @@
 
 A gentle, local-first messaging preview.
 
-## Principles
-
-- Identity keys are generated and stored in this browser; no phone number is used.
-- The current messaging demo is local-only. The app does not claim network delivery.
-- No cryptographic algorithms are hand-rolled.
-- The web app is hosted as a static GitHub Pages PWA.
-
-## Current cryptography and limits
-
-- Identity: X25519 key agreement keys generated with the browser's WebCrypto API. The browser stores the private key in local storage.
-- Local demo: X25519 shared-secret derivation and AES-256-GCM via WebCrypto. This is a local self-demo, not a reviewed production protocol and not network messaging.
-- The app shows a short fingerprint for the public identity. The private-key export is plain text and must be kept private. If the device key is lost and no export exists, the identity cannot be recovered.
-- Ed25519/HMAC message signing and network message authentication are not implemented.
-- Group messaging with MLS (RFC 9420) is a future plan only; group cryptography is not implemented.
-
 ## Status
 
-Identity creation, local persistence, fingerprint display, plaintext key export/import, and the local encrypt/decrypt demo are present in the client. The local demo was verified in a browser. Export/import has only been exercised in the same browser state; fresh-profile recovery has not been verified.
+The GitHub Pages PWA currently provides onboarding, News, a browser-generated X25519 identity, a public-key fingerprint, identity export/import controls, and a local-only encryption demo. The local demo uses X25519 + AES-256-GCM via browser WebCrypto; it does not send messages over a network. Identity creation and local encrypt/decrypt have been tested on the live page. Export/import was tested in the same browser state, not a fresh profile.
 
-A real 1:1 send/receive relay, Supabase integration, recipient authorization/RLS, and a self-hostable relay are not implemented. The UI truthfully reports that the relay is not configured and that local demo messages are not sent. No Supabase URL or publishable anon key is configured. A service-role key must never be placed in the client.
+The relay is not configured and real 1:1 network send/receive is not implemented. The UI must continue to say so until the client and backend are connected and tested. No Supabase URL or publishable anon key has been supplied. Those public client values belong together in one clearly marked client config slot; never put a Supabase service-role key in browser code.
 
-The News section uses a public GitHub endpoint with a committed fallback and browser cache. Offline operation has not been simulated here, so PWA/offline recovery is not claimed as verified.
+The intended 1:1 content encryption is X25519 + AES-256-GCM via browser WebCrypto. Message authenticity/signing and secure recipient authorization are not yet implemented. Do not claim a message was sent unless the relay confirms it.
 
-## 1:1 plan
+## Planned relay behavior
 
-The intended 1:1 client encryption is X25519 + AES-256-GCM via browser WebCrypto. The static Pages site cannot itself run a relay server; actual send/receive needs a deployed backend. A secure relay also needs a verifiable binding between the recipient public key and the authorization enforced by the backend. Until that is implemented and tested, Murmur remains local-only.
+The Murmur-owned centralized relay will store opaque ciphertext only. It must hold messages while a recipient is offline, return only that recipient's queue, and remove/acknowledge a message only after the recipient has fetched and decrypted it. Supabase row-level security must securely bind a signed-in/authenticated client to its own recipient public key; a client-supplied recipient-key filter by itself is not authorization. A self-hosted alternative and its schema, RLS/authentication, and deployment instructions remain to be built.
+
+## Cryptography and recovery
+
+X25519 identity keys are generated with browser WebCrypto and stored in this browser. Private-key export is plaintext and must be kept private. If the device key is lost and no backup exists, the identity cannot be recovered. Cryptographic code uses browser WebCrypto, not hand-rolled algorithms.
+
+MLS (RFC 9420) is a future plan for group messaging only; group messaging is not implemented.
+
+## Offline behavior
+
+News has a local cache and a committed fallback, and the PWA has a service worker. Offline behavior was not simulated in the available browser environment, so offline recovery is not claimed as verified.
 
 ## Platform
 
