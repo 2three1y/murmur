@@ -130,6 +130,48 @@
     });
   }
 
+// Browser-local identity and encrypted demo. Network delivery remains disabled until a relay is configured.
+(() => {
+  const slot = "murmur-identity-x25519-v1";
+  function startIdentity() {
+    const root = document.querySelector("main") || document.body;
+    const section = document.createElement("section");
+    section.setAttribute("aria-labelledby", "identity-heading");
+    const heading = document.createElement("h2"); heading.id = "identity-heading"; heading.textContent = "My identity";
+    const intro = document.createElement("p"); intro.textContent = "I use a browser-generated X25519 identity; no phone number is needed. If you lose this device before exporting your key, you lose this identity.";
+    const status = document.createElement("p"); status.setAttribute("role", "status"); status.setAttribute("aria-live", "polite"); status.textContent = "I have not created an identity on this device yet.";
+    const fingerprint = document.createElement("p"); fingerprint.textContent = "Public identity fingerprint: not created yet.";
+    const pub = document.createElement("textarea"); pub.readOnly = true; pub.rows = 3; pub.setAttribute("aria-label", "Shareable public X25519 identity key"); pub.placeholder = "Your public key will appear here.";
+    const exportText = document.createElement("textarea"); exportText.rows = 4; exportText.setAttribute("aria-label", "Private identity key export or import text"); exportText.placeholder = "Export places a labeled key string here; paste one here to import.";
+    const button = (label) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; return b; };
+    const create = button("Create or restore identity");
+    const exportButton = button("Export private identity key");
+    const importButton = button("Import identity key");
+    const warning = document.createElement("p"); warning.textContent = "Private-key export is plain text, not encrypted. Keep it private. There is no recovery service.";
+    const messages = document.createElement("h2"); messages.textContent = "1:1 messages";
+    const cryptoNote = document.createElement("p"); cryptoNote.textContent = "Local demo cryptography uses X25519 + AES-256-GCM via browser WebCrypto, not hand-rolled code. MLS (RFC 9420) groups are a future plan only.";
+    const relay = document.createElement("p"); relay.id = "relay-status"; relay.setAttribute("role", "status"); relay.setAttribute("aria-live", "polite"); relay.textContent = "Relay NOT configured. I cannot send or receive over a network. This local demo never pretends to send.";
+    const body = document.createElement("textarea"); body.rows = 3; body.setAttribute("aria-label", "Local demo message"); body.placeholder = "Write a message for the local-only demo.";
+    const demoStatus = document.createElement("p"); demoStatus.setAttribute("role", "status"); demoStatus.setAttribute("aria-live", "polite"); demoStatus.textContent = "No local demo message saved.";
+    const encryptButton = button("Encrypt and save local demo only");
+    const decryptButton = button("Decrypt local demo");
+    [heading,intro,status,fingerprint,pub,create,exportText,exportButton,importButton,warning,messages,cryptoNote,relay,body,encryptButton,decryptButton,demoStatus].forEach(x => section.appendChild(x)); root.appendChild(section);
+    const load = () => JSON.parse(localStorage.getItem(slot) || "null");
+    const show = async saved => { pub.value = JSON.stringify(saved.publicKey); const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pub.value))); fingerprint.textContent = "Public identity fingerprint: " + Array.from(digest.slice(0,8), b => b.toString(16).padStart(2,"0")).join("").match(/.{1,4}/g).join(" "); };
+    const get = async () => { const saved = load(); if (!saved) throw new Error("Create or import an identity first."); const privateKey = await crypto.subtle.importKey("jwk",saved.privateKey,{name:"X25519"},true,["deriveKey"]); return {saved,privateKey}; };
+    const enc = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+    const dec = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+    create.addEventListener("click", async () => { try { let saved = load(); if (!saved) { const pair = await crypto.subtle.generateKey({name:"X25519"},true,["deriveKey"]); saved = {privateKey:await crypto.subtle.exportKey("jwk",pair.privateKey),publicKey:await crypto.subtle.exportKey("jwk",pair.publicKey)}; localStorage.setItem(slot,JSON.stringify(saved)); } await show(saved); status.textContent = "I created or restored the identity on this device."; } catch(e) { status.textContent = "I could not create an identity: " + (e.message || "WebCrypto X25519 unavailable."); } });
+    exportButton.addEventListener("click", () => { try { const saved = load(); if (!saved) throw new Error("Create an identity first."); exportText.value = "MURMUR X25519 IDENTITY v1\n" + JSON.stringify(saved); status.textContent = "I placed the private-key export in the text field. It is unencrypted; keep it private."; } catch(e) { status.textContent = e.message; } });
+    importButton.addEventListener("click", async () => { try { const saved = JSON.parse(exportText.value.replace(/^MURMUR X25519 IDENTITY v1\s*/,"")); await crypto.subtle.importKey("jwk",saved.privateKey,{name:"X25519"},true,["deriveKey"]); await crypto.subtle.importKey("jwk",saved.publicKey,{name:"X25519"},true,[]); localStorage.setItem(slot,JSON.stringify(saved)); await show(saved); status.textContent = "I imported and saved this identity on this device."; } catch(e) { status.textContent = "I could not import that key: " + (e.message || "invalid export."); } });
+    encryptButton.addEventListener("click", async () => { try { const {saved,privateKey} = await get(); if (!body.value) throw new Error("Write a message first."); const peer = await crypto.subtle.importKey("jwk",saved.publicKey,{name:"X25519"},false,[]); const key = await crypto.subtle.deriveKey({name:"X25519",public:peer},privateKey,{name:"AES-GCM",length:256},false,["encrypt"]); const iv = crypto.getRandomValues(new Uint8Array(12)); const ciphertext = await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(body.value)); localStorage.setItem("murmur-local-demo-v1",JSON.stringify({iv:enc(iv),ciphertext:enc(ciphertext)})); demoStatus.textContent = "I encrypted and saved this message locally only. It was not sent."; } catch(e) { demoStatus.textContent = "I could not encrypt the local demo: " + (e.message || "WebCrypto error."); } });
+    decryptButton.addEventListener("click", async () => { try { const {saved,privateKey} = await get(); const packet = JSON.parse(localStorage.getItem("murmur-local-demo-v1") || "null"); if (!packet) throw new Error("No local demo message is saved."); const peer = await crypto.subtle.importKey("jwk",saved.publicKey,{name:"X25519"},false,[]); const key = await crypto.subtle.deriveKey({name:"X25519",public:peer},privateKey,{name:"AES-GCM",length:256},false,["decrypt"]); const clear = await crypto.subtle.decrypt({name:"AES-GCM",iv:dec(packet.iv)},key,dec(packet.ciphertext)); demoStatus.textContent = "Local demo decrypted (never sent): " + new TextDecoder().decode(clear); } catch(e) { demoStatus.textContent = "I could not decrypt the local demo: " + (e.message || "wrong key or damaged data."); } });
+    try { const saved = load(); if (saved) show(saved).then(() => { status.textContent = "I found an identity saved on this device."; }); } catch (_) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",startIdentity,{once:true}); else startIdentity();
+})();
+
+
   function readCache() {
     try {
       const saved = JSON.parse(localStorage.getItem(cacheKey) || "null");
