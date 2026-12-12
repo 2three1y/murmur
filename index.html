@@ -19,7 +19,7 @@
       <h1 class="hdr-title htit">A gentle introduction</h1>
       <p class="status" id="app-status">Early development</p>
     </div>
-  </header>   <nav class="shell-nav" aria-label="Main navigation">     <a class="btn bgb" href="#news">News</a>   </nav>
+  </header>   <nav aria-label="Main navigation"><a href="#news">News</a></nav>
   <main id="main" tabindex="-1">
     <section class="messages lc-section" id="onboarding" aria-label="murmur introduction">
       <p class="eyebrow">I’m getting oriented</p>
@@ -71,7 +71,7 @@
         <button type="button" class="btn bp lc-big" id="step-next" aria-controls="onboarding">Continue</button>
       </div>
     </section>
-    <section class="messages lc-section" id="news" aria-labelledby="news-title">       <p class="eyebrow">A small preview</p>       <h2 id="news-title">News</h2>       <p class="lc-step-copy">I’m still in development. This section is a preview; every item below is a placeholder, not live news.</p>       <ul class="lc-choice-group" aria-label="Placeholder news items">         <li class="security-note">           <h3>Placeholder: Small steps</h3>           <p class="lc-step-copy">I’m shaping murmur one thoughtful step at a time.</p>         </li>         <li class="security-note">           <h3>Placeholder: A calmer space</h3>           <p class="lc-step-copy">I’m exploring how conversations could feel calmer.</p>         </li>         <li class="security-note">           <h3>Placeholder: Privacy in progress</h3>           <p class="lc-step-copy">I’m still planning privacy details; this is not a live news feed.</p>         </li>       </ul>     </section>   </main>
-  <footer><p>murmur <span aria-hidden="true">·</span> Preview in development</p></footer>
+    <section id="news" aria-labelledby="news-title"><p>A small preview</p><h2 id="news-title">News</h2><p id="news-status" role="status" aria-live="polite" aria-atomic="true">I’m loading recent Murmur development updates.</p><p id="news-updated">Last checked: not yet.</p><ul id="news-list" aria-label="Recent Murmur development updates"></ul></section>   </main>
+  <footer><p>murmur <span aria-hidden="true">·</span> Preview in development · Created by <a href="https://github.com/2three1y/murmur">2three1y</a></p></footer>
 </body>
 </html>
